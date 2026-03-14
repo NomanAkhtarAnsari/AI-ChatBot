@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI API Tester</title>
+
+    <style>
+
+        body{
+            font-family: Arial, sans-serif;
+            background:#f4f6f8;
+            padding:40px;
+        }
+
+        .container{
+            background:white;
+            padding:25px;
+            border-radius:10px;
+            max-width:900px;
+            margin:auto;
+            box-shadow:0 3px 10px rgba(0,0,0,0.15);
+        }
+
+        h1{
+            margin-top:0;
+        }
+
+        input,textarea{
+            width:100%;
+            padding:10px;
+            margin-top:8px;
+            margin-bottom:15px;
+            border-radius:5px;
+            border:1px solid #ccc;
+        }
+
+        button{
+            padding:10px 20px;
+            background:#2563eb;
+            border:none;
+            color:white;
+            border-radius:6px;
+            cursor:pointer;
+        }
+
+        button:hover{
+            background:#1d4ed8;
+        }
+
+        .responseBox{
+            margin-top:20px;
+            background:#0f172a;
+            color:#e2e8f0;
+            padding:20px;
+            border-radius:8px;
+            white-space:pre-wrap;
+            font-family: Consolas, monospace;
+            overflow:auto;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>AI API Tester</h1>
+
+    <h2>POST /ai/chat</h2>
+
+    <label>UserId</label>
+    <input id="userId" value="user123"/>
+
+    <label>Message</label>
+    <textarea id="chatMessage">Explain multithreading in java</textarea>
+
+    <button onclick="sendChat()">Send Chat</button>
+
+    <h2>GET /ai/ask</h2>
+
+    <label>Message</label>
+    <input id="askMessage" value="Explain java"/>
+
+    <button onclick="sendAsk()">Ask</button>
+
+    <h2>Response</h2>
+
+    <div id="responseBox" class="responseBox">
+        Response will appear here...
+    </div>
+
+</div>
+
+<script>
+function renderOutput(text){
+    const box = document.getElementById("responseBox");
+    box.innerText = text;   // preserves new lines automatically
+}
+
+async function sendChat(){
+
+    const userId = document.getElementById("userId").value;
+    const message = document.getElementById("chatMessage").value;
+
+    const res = await fetch("http://localhost:8080/ai/chat",{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body: JSON.stringify({
+            userId:userId,
+            message:message
+        })
+    });
+
+    const text = await res.text();
+
+    try{
+        const json = JSON.parse(text);
+
+        if(json.response){
+            renderOutput(json.response);
+        }else{
+            renderOutput(JSON.stringify(json,null,2));
+        }
+
+    }catch(e){
+        renderOutput(text);
+    }
+}
+
+async function sendAsk(){
+
+    const message = document.getElementById("askMessage").value;
+
+    const res = await fetch(
+        "http://localhost:8080/ai/ask?message="+encodeURIComponent(message)
+    );
+
+    const text = await res.text();
+
+    renderOutput(text);
+}
+
+
+</script>
+
+</body>
+</html>
